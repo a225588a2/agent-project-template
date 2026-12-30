@@ -19,7 +19,9 @@
 ## 2. 雙軌版本策略規範 (Dual Versioning Strategy)
 
 本專案支援 **雙軌版本模式**，於專案初始化 ([[scripts/bootstrap.py]]) 時鎖定寫入 `.sync-state.json`：
+<!-- @KEEP:TEMPLATE -->
 - **未選定機制清理規範 (Unselected Mechanism Cleanup Rule)**：於專案初始化 ([[scripts/bootstrap.py]]) 完成特定 Git 維護機制（SemVer 2.0 或 CalVer）選擇後，必須明確移除未選定機制之相應設定、邏輯與說明檔，確保專案僅保留所選定之單一維護機制。
+<!-- @END:TEMPLATE -->
 
 <!-- @KEEP:SEMVER -->
 ### 模式 A：SemVer 2.0 語意化版本 (適用於程式碼/軟體/套件專案)
@@ -42,9 +44,9 @@
   - ⚠️ **維持雙主線同步 (Fast-forward develop)**：當 `develop` 成功 `--no-ff` 合併至 `main` 且發布完成後，**必須立即**將 `develop` 切換並快進 (`git checkout develop && git merge main --ff-only`) 至 `main` 的最新 HEAD。這可確保下次在 `develop` 上的 Commit 能維持 Git Tree 完美的拱門結構。
 - **主題分支生命週期**：
   1. 從 `develop` 切出（`git checkout -b <type>/<short-name> develop`）
-  2. 完成開發並通過 DoD 驗證（參照 [[plan/AGENT.md]] §5）
+  2. 完成開發並通過 DoD 驗證（參照 [[AGENTS.md]] §4）
   3. 以 `--no-ff` 合併回 `develop`
-  4. 本地清理（`git branch -d <type>/<short-name>`，若 `-d` 失敗禁止使用 `-D` 強刪，參照 [[plan/AGENT.md]] §6）
+  4. 本地清理（`git branch -d <type>/<short-name>`，若 `-d` 失敗禁止使用 `-D` 強刪，參照 [[AGENTS.md]] §5）
 <!-- @END:SEMVER -->
 
 <!-- @KEEP:CALVER -->
@@ -87,4 +89,4 @@
 |------|------|------|
 | 撤銷未暫存的檔案變更 | `git checkout -- <file>` | 僅影響工作目錄 |
 | 修改最近一次 Commit 訊息 | `git commit --amend` | 僅限尚未 push 的 Commit |
-| 對已 push 的歷史做 rebase/reset | 需經 T3 決策流程 | 參照 [[plan/AGENT.md]] §3.1 取得使用者授權 |
+| 對已 push 的歷史做 rebase/reset | 需經 T3 決策流程 | 參照 [[AGENTS.md]] §3 取得使用者授權 |

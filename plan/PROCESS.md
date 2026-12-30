@@ -6,20 +6,21 @@
 
 ## 目前狀態 (Current Status)
 
-- **當前進度**：[階段 1 完成，成功落實雙軌版本未選定機制清理 (Cleanup Rule)、重寫 bootstrap.py，並強化 Git 雙主線同步紀律與 Agent 啟動護欄]
+- **當前進度**：[完成 v2 跨平台架構重構：`AGENTS.md` 根目錄化、`.agents/skills/` 標準化與 `docs/` 整併，新增 ADR 範本與 v1→v2 遷移指南]
 - **目前版本**：v1.0.4
 
 ---
 
 ## 已完成的里程碑 (Completed Milestones)
 
-- [x] 建立通用專案骨架與必要核心目錄 ([[plan/]], [[doc/]], [[structure/]])。
-- [x] 建立並導入多 Agent 討論議會與協作規範 [[skills/council/SKILL.md]]。
+- [x] 建立通用專案骨架與必要核心目錄 ([[AGENTS.md]], [[plan/]], [[docs/]])。
+- [x] 建立並導入多 Agent 討論議會與協作規範 `.agents/skills/council/SKILL.md`。
 - [x] 實作 [[scripts/version_engine.py]] 策略模式版本引擎。
 - [x] 重寫 [[scripts/bootstrap.py]]，完整落實「雙軌版本未選定機制清理」與條件標記 (HTML Comments) 渲染。
-- [x] 強化 [[plan/AGENT.md]] 與 [[plan/GIT-GUIDE.md]] 護欄，強制 Agent 啟動前向使用者確認，並確立 `develop` 快進同步與 `main` 附註標籤 (Annotated Tag) 紀律。
+- [x] 強化 [[AGENTS.md]] 與 [[plan/GIT-GUIDE.md]] 護欄，強制 Agent 啟動前向使用者確認，並確立 `develop` 快進同步與 `main` 附註標籤 (Annotated Tag) 紀律。
 - [x] 升級 [[scripts/sync_project.py]] 與 [[scripts/git_hook_validator.py]] 支援 Type A Markdown 靜態 quality checks 與 Conventional Commits (Body 許中文)。
-- [x] 完成 Skill 庫架構建立與 Council Skill 化重構 ([[skills/council/SKILL.md]])。
+- [x] 完成跨平台 Skill 庫架構建立與 Council Skill 化重構（`.agents/skills/council/SKILL.md`）。
+- [x] 完成 v2 跨平台架構重構（規範根目錄化至 [[AGENTS.md]]、`skills/` → `.agents/skills/`、`doc/` + `structure/` → [[docs/]]、新增 [[docs/adr/adr-template.md]] 與 [[docs/migration/v1-to-v2-guide.md]]）。
 
 ---
 
@@ -27,7 +28,7 @@
 
 ### 階段 0：結構定義與環境搭建 ✅ 完成
 - [x] 初始化專案目錄與設定 `.gitignore`。
-- [x] 定義工作規範 [[plan/AGENT.md]]。
+- [x] 定義工作規範 [[AGENTS.md]]。
 - [x] 定義系統/專案目標 [[plan/TARGET.md]]。
 
 ### 階段 1：核心基礎實作與模板 v2.0 升級 ✅ 完成

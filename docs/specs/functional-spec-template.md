@@ -1,5 +1,5 @@
 <!-- [TEMPLATE ELEMENT / 模板要素] -->
-> **說明**：本檔案為 AI 專案模板之功能與邏輯規格範本 (`functional-spec-template.md`)。專案初始化時應依本範本複製並建立專案實作檔 `doc/functional-spec.md`。
+> **說明**：本檔案為 AI 專案模板之功能與邏輯規格範本 (`functional-spec-template.md`)。專案初始化時應依本範本複製並建立專案實作檔 `docs/specs/functional-spec.md`。
 
 # 功能與邏輯規格書模板 (Functional Specification)
 

@@ -27,3 +27,12 @@
   * 嚴格禁止專案內部使用 file:/// 絕對路徑，全面強制採用 Obsidian Wiki Link [[FileName]]。
   * 升級 scripts/sync_project.py 與 scripts/git_hook_validator.py 靜態品質檢驗關卡。
   * 實作兩階段 Bootstrapping、Single Writer Rule 與 Git Author 簽名檢查。
+
+[2026/12/30 v1.0.4+] Refactor template to v2 cross-platform architecture (AGENTS.md, .agents/skills, docs/)
+- todo_ref: null
+- commit: pending (uncommitted refactor)
+- summary:
+  * Move and streamline plan/AGENT.md to root AGENTS.md (<= 140 lines, Tier 1 router & constitution, @KEEP:TEMPLATE guard).
+  * Move skills/ to .agents/skills/ (agentskills.io compliant, remove triggers: key, unignore .agents/ in .gitignore, add local override ignores).
+  * Consolidate doc/ -> docs/specs/ and structure/ -> docs/architecture/, add docs/adr/adr-template.md and template-only docs/migration/v1-to-v2-guide.md.
+  * Update scripts/bootstrap.py (exclude docs/migration, copy .agents/ and scripts/ without __pycache__) and synchronize README.md and plan/ documentation.

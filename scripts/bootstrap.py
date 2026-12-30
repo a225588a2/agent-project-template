@@ -277,7 +277,7 @@ def _generate_cold_history(target: str, name: str) -> None:
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(f"# Cold History Log - {name}\n\n")
         f.write(f"## [{now}] Project Initialized\n")
-        f.write(f"- Bootstrapped from AiProjectTemplate.\n")
+        f.write(f"- Bootstrapped from agent-project-template.\n")
 
 
 # ---------------------------------------------------------------------------
@@ -326,7 +326,7 @@ def bootstrap(target_dir: str, name: str, strategy: str,
               modules: Optional[List[str]] = None,
               non_interactive: bool = False,
               force: bool = False) -> None:
-    """Bootstrap a new project from the AiProjectTemplate."""
+    """Bootstrap a new project from agent-project-template."""
     repo_root = _resolve_repo_root()
     target = os.path.abspath(target_dir)
 
@@ -344,7 +344,7 @@ def bootstrap(target_dir: str, name: str, strategy: str,
         print(f"[WARNING] Target directory is not empty, proceeding with --force.")
 
     print(f"\n{'='*60}")
-    print(f"  AiProjectTemplate Bootstrap")
+    print(f"  agent-project-template Bootstrap")
     print(f"  Template : {repo_root}")
     print(f"  Target   : {target}")
     print(f"  Name     : {name}")
@@ -355,7 +355,7 @@ def bootstrap(target_dir: str, name: str, strategy: str,
 
     # --- 1. Files with conditional marker processing ---
     marker_files = [
-        ('plan/AGENT.md', 'plan/AGENT.md'),
+        ('AGENTS.md', 'AGENTS.md'),
         ('plan/GIT-GUIDE.md', 'plan/GIT-GUIDE.md'),
         ('README.md', 'README.md'),
     ]
@@ -367,12 +367,16 @@ def bootstrap(target_dir: str, name: str, strategy: str,
             print(f"  [RENDER] {dst_rel}")
 
     # --- 2. Copy as-is directories ---
-    copy_dirs = ['doc', 'structure', 'skills', 'scripts']
-    for d in copy_dirs:
+    copy_dirs = [
+        ('docs', ['migration']),
+        ('.agents', []),
+        ('scripts', ['__pycache__']),
+    ]
+    for d, excludes in copy_dirs:
         src = os.path.join(repo_root, d)
         dst = os.path.join(target, d)
         if os.path.isdir(src):
-            _copy_tree(src, dst)
+            _copy_tree(src, dst, exclude=excludes)
             print(f"  [COPY]   {d}/")
 
     # Copy optional files
@@ -462,7 +466,7 @@ def bootstrap(target_dir: str, name: str, strategy: str,
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Bootstrap a new AI project from AiProjectTemplate."
+        description="Bootstrap a new AI project from agent-project-template."
     )
     parser.add_argument(
         '--target-dir', '-o', '--output', dest='target_dir',
