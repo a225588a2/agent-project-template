@@ -167,7 +167,7 @@ registers:
 
 ## 🛠️ Python 轉換腳本架構設計
 
-為使程式碼與邏輯完全解耦，轉換腳本 [[scripts/yaml_truth_converter.py]] 採用經典的 **三層架構**：
+為使程式碼與邏輯完全解耦，轉換腳本 `scripts/yaml_truth_converter.py` 採用經典的 **三層架構**：
 
 ```mermaid
 graph TD

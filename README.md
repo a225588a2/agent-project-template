@@ -44,11 +44,11 @@
 
 以下為本模板可選的基礎目錄，**您可以根據專案的具體性質自由增減或自訂**：
 
-* **[[source/]]** (最後造出來的成品車)：放置最終產出的主檔案（例如：可執行程式原始碼、核心交付物）。
-* **[[test/]]** (驗證可靠性的實驗室)：放置單元測試、自動化驗證腳本或 Mock 程式。
-* **[[scripts/]]** (輔助工具車間)：放置輔助腳本（[[scripts/version_engine.py]], [[scripts/bootstrap.py]], [[scripts/sync_project.py]], [[scripts/git_hook_validator.py]]）。
-* **[[logs/]]** (儀表板與黑盒子)：選用目錄，放置系統運行階段日誌、排程報告與中間過程暫存檔（冷歷史日誌已劃歸 [[plan/cold-history.log]]）。
-* **[[refer/]]** (原料倉庫與背景資料)：放置原始輸入資料（Raw Data）、客戶原始文件與參考文獻。
+* **`source/`** (最後造出來的成品車)：放置最終產出的主檔案（例如：可執行程式原始碼、核心交付物）。
+* **`test/`** (驗證可靠性的實驗室)：放置單元測試、自動化驗證腳本或 Mock 程式。
+* **`scripts/`** (輔助工具車間)：放置輔助腳本（[[scripts/version_engine.py]], [[scripts/bootstrap.py]], [[scripts/sync_project.py]], [[scripts/git_hook_validator.py]]）。
+* **`logs/`** (儀表板與黑盒子)：選用目錄，放置系統運行階段日誌、排程報告與中間過程暫存檔（冷歷史日誌已劃歸 [[plan/cold-history.log]]）。
+* **`refer/`** (原料倉庫與背景資料)：放置原始輸入資料（Raw Data）、客戶原始文件與參考文獻。
 
 ---
 
@@ -186,7 +186,7 @@ cp <範本專案根目錄>/docs/adr/adr-template.md <目標專案根目錄>/docs
 每次完成變更或寫入 [[plan/cold-history.log]] 後，在專案根目錄執行：
 
 ```bash
-python scripts/sync_project.py [--bump patch|minor|major]
+python3 scripts/sync_project.py [--bump patch|minor|major] [--check] [--dry-run]
 ```
 
 ### 核心功能與規範：

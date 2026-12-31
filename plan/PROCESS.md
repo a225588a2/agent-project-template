@@ -50,4 +50,4 @@
 - [x] 導入單一寫入者原則 (Single Writer Rule) 防範多 Sub-Agent 並行寫入覆蓋。
 
 ### 中優先級 (Medium Priority)
-- [ ] 提供一鍵轉換舊版 CalVer 日期日誌至 SemVer 2.0 的獨立 Migration 腳本 ([[scripts/migrate_version_strategy.py]])。
+- [ ] 提供一鍵轉換舊版 CalVer 日期日誌至 SemVer 2.0 的獨立 Migration 腳本 (`scripts/migrate_version_strategy.py`)。
