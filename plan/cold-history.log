@@ -45,3 +45,12 @@
   * Implement 4-stage scripts/sync_project.py pipeline with --check Type A static gates, --dry-run, and optional --bump.
   * Harden git_hook_validator.py, add cross-platform pre-commit + commit-msg hooks, and exclude bootstrap.py / __pycache__ from targets.
   * Add v1-to-v2 migration pitfalls, project-meta.json migration steps, and cold-history.log ordering checks to docs/migration/v1-to-v2-guide.md.
+
+[2026/12/31 v1.0.5] Release v1.0.5: cross-platform v2 layout, tracked SSOT, 4-stage sync, and hardened hooks
+- todo_ref: null
+- commit: chore(release): bump version to v1.0.5
+- summary:
+  * Adopt cross-platform v2 layout (root AGENTS.md, .agents/skills/, docs/specs|architecture|adr) and template-only v1-to-v2 migration guide.
+  * Replace ignored .sync-state.json with Git-tracked project-meta.json SSOT and fix CalVerStrategy.bump (v1.0.YYYYMMDD.Z).
+  * Implement pure-stdlib 4-stage scripts/sync_project.py (--check, --dry-run, --bump) and harden commit-msg + pre-commit hooks.
+  * Exclude scripts/bootstrap.py and __pycache__ from bootstrapped targets and document field-tested migration pitfalls.

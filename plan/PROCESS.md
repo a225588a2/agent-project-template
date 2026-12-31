@@ -7,7 +7,7 @@
 ## 目前狀態 (Current Status)
 
 - **當前進度**：[完成 SlaveSim FB-001 ~ FB-006 工具鏈與遷移指南強化：SSOT `project-meta.json`、`sync_project.py` 4 階段管線與 `--check` 門禁、`git_hook_validator.py` / `pre-commit` 加固、`bootstrap.py` 零殘留初始化與 `v1-to-v2-guide.md` 實戰避坑強化]
-- **目前版本**：v1.0.4
+- **目前版本**：v1.0.5
 
 ---
 

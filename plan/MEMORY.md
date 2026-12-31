@@ -22,6 +22,13 @@
 
 ## ⚡ 最近變更索引 (Recent Change Indexes - Last 3~5 Entries)
 
+### v1.0.5 Release v1.0.5: cross-platform v2 layout, tracked SSOT, 4-stage sync, and hardened hooks
+- **變更項目**：
+  * Adopt cross-platform v2 layout (root AGENTS.md, .agents/skills/, docs/specs|architecture|adr) and template-only v1-to-v2 migration guide.
+  * Replace ignored .sync-state.json with Git-tracked project-meta.json SSOT and fix CalVerStrategy.bump (v1.0.YYYYMMDD.Z).
+  * Implement pure-stdlib 4-stage scripts/sync_project.py (--check, --dry-run, --bump) and harden commit-msg + pre-commit hooks.
+  * Exclude scripts/bootstrap.py and __pycache__ from bootstrapped targets and document field-tested migration pitfalls.
+
 ### [2026-12-31] SlaveSim FB-001 ~ FB-006 工具鏈與遷移指南強化
 - **變更項目**：
   * 版控 SSOT 轉正：以受版控 `project-meta.json` 取代 `.sync-state.json`，修復 [[scripts/version_engine.py]] `CalVerStrategy.bump` 格式為 `1.0.YYYYMMDD.Z`，並統一 [[scripts/bootstrap.py]] 產出結構化 Append-at-Bottom [[plan/cold-history.log]]。
@@ -54,9 +61,3 @@
   * 嚴格禁止專案內部使用 file:/// 絕對路徑，全面強制採用 Obsidian Wiki Link。
   * 升級 [[scripts/sync_project.py]] 與 [[scripts/git_hook_validator.py]] 靜態品質檢驗關卡。
   * 實作兩階段 Bootstrapping、Single Writer Rule 與 Git Author 簽名檢查。
-
-### v1.0.20260716.1 Implement YAML as Single Source of Truth specification template (v1.0.20260716.1)
-- **變更項目**：
-  * Initiate Multi-Agent Council to debate and design the YAML-as-SSoT architecture.
-  * Add [[docs/specs/yaml-truth-spec-template.md]] (原 `doc/yaml-truth-spec-template.md`) as the main specification and conversion template.
-  * Archive temporary .council/ workspace files to logs/archived/template-audit/.
