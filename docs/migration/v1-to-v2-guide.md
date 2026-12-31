@@ -33,7 +33,8 @@ v1 結構將 Agent 規範放在 `plan/AGENT.md`、技能放在 `skills/`，並�
 | `skills/matt-pocock-skills.md` | *(已移除)* | 刪除（可備份至 `refer/`） | 原參考已保留於範本 `refer/matt-pocock-skills.md` |
 | `.gitignore`（含 `.agents/`） | `.gitignore`（移除 `.agents/`） | 編輯 | 改為追蹤 `.agents/`，僅忽略 `AGENTS.override.md`、`CLAUDE.local.md`、`.agents/*.local.*` |
 | `plan/GIT-GUIDE.md`、`PROCESS.md`、`MEMORY.md`、`FEEDBACK.md`、`README.md` | 同原路徑 | 編輯更新連結 | 將舊連結改為 `[[AGENTS.md]]`、`[[docs/...]]`、`.agents/skills/...`，核對 §3/§4/§5 章節號 |
-| `plan/cold-history.log` | 同原路徑 | **僅檔尾追加** | 保留既有歷史紀錄原貌不動，僅於尾端追加本次遷移紀錄 |
+| `.sync-state.json` | `project-meta.json` | 納入版控（SSOT） | 建立僅含 `name`、`version`、`version_strategy` 之 `project-meta.json` 並移除 `.gitignore` 忽略 |
+| `plan/cold-history.log` | 同原路徑 | **僅檔尾追加** | 保留既有歷史紀錄原貌不動，確認由舊到新排序，僅於尾端追加本次遷移紀錄 |
 
 ---
 
@@ -45,7 +46,7 @@ v1 結構將 Agent 規範放在 `plan/AGENT.md`、技能放在 `skills/`，並�
 請幫我把目前這個 v1 專案遷移到 agent-project-template v2 跨平台架構（AGENTS.md + .agents/skills/ + docs/）。請嚴格遵守以下步驟與安全規範：
 
 1. 先建立遷移專用分支（例如 chore/migrate-v2-structure），不要直接在 main 上修改，也不要執行任何破壞性 git reset。
-2. 使用 `git mv` 搬移檔案以保留 Git 歷史：
+2. 先清理殘留暫存檔再執行 `git mv` 搬移（搬移前先對 `.agents/` 與舊版 `.gitignore` 項目如 `doc/proposals` 清點暫存檔；搬移 `doc/*` -> `docs/specs/` 與 `structure/*` -> `docs/architecture/` 後注意目錄深度 `+1` 需修正 `../` 相對連結）：
    - `plan/AGENT.md` -> `AGENTS.md`
    - `doc/*` -> `docs/specs/`（搬完確認 `doc/` 已空並移除）
    - `structure/*` -> `docs/architecture/`（搬完確認 `structure/` 已空並移除）
@@ -53,12 +54,12 @@ v1 結構將 Agent 規範放在 `plan/AGENT.md`、技能放在 `skills/`，並�
    - `skills/README-SKILLS.md` -> `.agents/skills/README.md`
    - 若有其他自訂 `skills/<name>/`，一併 `git mv` 至 `.agents/skills/<name>/`（搬完移除空 `skills/`）。
 3. 瘦身 `AGENTS.md` 至 ≤ 140 行且 < 10,000 bytes：保留最高指導原則、§0 Two-Stage Bootstrap、§1 目錄導覽與 Wiki Link 鐵律、§2 SRP + 1,200 行軟性警示、§3 T1~T3 決策分級與單一寫入者原則、§4 版本/DoD 摘要、§5 行為邊界護欄與忽略清單（不可含 `.agents/`）；若有專案特定架構範例請移入 `docs/architecture/`。
-4. 更新 `.gitignore`：移除 `.agents/`，並加入 `AGENTS.override.md`、`CLAUDE.local.md`、`.agents/*.local.*`。
+4. 更新 `.gitignore` 與版控狀態 SSOT：先清點再移除 `.agents/` 與舊版忽略項目，執行 `git status --ignored` 檢查有無意外浮出之歷史檔；加入 `AGENTS.override.md`、`CLAUDE.local.md`、`.agents/*.local.*`；同時將 `.sync-state.json` 遷移為受版控之 `project-meta.json`（並移除 `.gitignore` 中的 `.sync-state.json`）。
 5. 檢查 `.agents/skills/*/SKILL.md` 的 YAML Frontmatter：保留 `name` 與精簡清楚的 `description`，移除非標準 `triggers:` 鍵，並視需要更新 `.agents/skills/README.md`。
-6. 建立 `docs/adr/`（需要時可參考範本建立 `adr-template.md`），並全域搜尋專案內的 `plan/AGENT.md`、`doc/`、`structure/`、`skills/`、`README-SKILLS.md` 引用，將 `README.md`、`plan/GIT-GUIDE.md`、`plan/PROCESS.md`、`plan/MEMORY.md`、`plan/FEEDBACK.md` 及 `docs/` 內的 Wiki Link 與路徑全部更新，並核對 `plan/GIT-GUIDE.md` 對 `AGENTS.md` §3/§4/§5 的章節參照。
-7. 絕對保留 `plan/cold-history.log` 既有歷史紀錄原貌不動，僅於檔尾追加本次遷移紀錄。
-8. 若專案本身有複製自範本的 `scripts/bootstrap.py` 或自訂 CI/腳本，請檢查其中是否寫死舊路徑並同步修正。
-9. 最後執行測試與靜態檢查（確認 `AGENTS.md` ≤ 140 行、無殘留舊路徑引用、所有 `[[Wiki Link]]` 皆有效、無非標準 `triggers:` 鍵），向我回報異動摘要後再由我決定是否 commit。
+6. 建立 `docs/adr/`（需要時可參考範本建立 `adr-template.md`），並全域搜尋專案內的 `plan/AGENT.md`、`doc/`、`structure/`、`skills/`、`README-SKILLS.md` 及因目錄深度 `+1` 失效的 `../` 相對連結（改為 `../../` 或根相對 `[[Wiki Link]]`），將 `README.md`、`plan/GIT-GUIDE.md`、`plan/PROCESS.md`、`plan/MEMORY.md`、`plan/FEEDBACK.md` 及 `docs/` 內的連結與 §3/§4/§5 參照全部更新。
+7. 絕對保留 `plan/cold-history.log` 既有歷史紀錄原貌不動，核對其日期為由舊到新（Append-at-Bottom），僅於檔尾追加本次遷移紀錄。
+8. 嚴禁盲目覆蓋既有專案高度客製化的 `scripts/bootstrap.py`、`scripts/sync_project.py` 或自訂 CI/腳本——務必先做 diff 再挑選併入新功能，並重新執行 `python3 scripts/install_hooks.py` 更新 `pre-commit` / `commit-msg`。
+9. 最後執行測試與 `python3 scripts/sync_project.py --check`（確認 `AGENTS.md` ≤ 140 行、無殘留舊路徑或斷裂 `../` 引用、所有 `[[Wiki Link]]` 皆有效、`cold-history.log` 未倒序、`project-meta.json` 已納入版控），向我回報異動摘要後再由我決定是否 commit。
 ```
 
 ---
@@ -71,7 +72,12 @@ git status                  # 確認工作區乾淨
 git checkout -b chore/migrate-v2-structure
 ```
 
-### Step 2：以 `git mv` 搬移目錄與檔案（保留歷史）
+### Step 2：清點殘留檔並以 `git mv` 搬移目錄（保留歷史）
+
+> [!WARNING]
+> **實戰地雷 1（`.agents/` 與目錄深度 `+1`）**：
+> 1. 搬移至 `.agents/` 前，先清點並清理該目錄內既有本機暫存檔（避免解除 `.gitignore` 後將私密或測試暫存檔誤納入追蹤）。
+> 2. `doc/*` → `docs/specs/*`、`structure/*` → `docs/architecture/*` 會使目錄深度 **+1**，搬移後既有文件中的 `../` 相對連結會全部失效（需於 Step 6 改為 `../../` 或根相對 `[[Wiki Link]]`）。
 
 **POSIX (Linux / macOS / Git Bash)**：
 ```bash
@@ -109,14 +115,18 @@ Remove-Item doc, structure, skills -ErrorAction SilentlyContinue
   - `§4` 版本控制與三維 DoD 摘要（明確禁止內部 `file:///`）
   - `§5` 行為邊界護欄與忽略清單（**移除 `.agents/`**）
 
-### Step 4：修正 `.gitignore`
-刪除 `.agents/`，並加入本機個人覆寫排除項：
+### Step 4：修正 `.gitignore` 與遷移 `project-meta.json`
+1. 刪除 `.agents/` 與舊版不再需要的忽略項目（如 `doc/proposals`）前，**先執行 `git status --ignored` 盤點並清理殘留暫存檔**，防止原本被忽略的歷史檔案在解除規則後意外浮出並遭誤提交。
+2. 加入本機個人覆寫排除項：
 ```gitignore
 # Agent 個人本機覆寫檔（共享之 AGENTS.md 與 .agents/ 應納入版本控制）
 AGENTS.override.md
 CLAUDE.local.md
 .agents/*.local.*
 ```
+3. **遷移 `.sync-state.json` → 受版控 `project-meta.json`**：
+   - 從 `.gitignore` 移除 `.sync-state.json` 忽略區塊。
+   - 在專案根目錄建立 `project-meta.json`（僅保留 `name`、`version`、`version_strategy` 三欄，不放 `last_updated` 等暫態雜訊），執行 `git add project-meta.json` 納入版控，並刪除本機 `.sync-state.json`。
 
 ### Step 5：更新 `.agents/skills/*/SKILL.md` Frontmatter
 將每個 `SKILL.md` 的 YAML Frontmatter 精簡為標準雙欄位，把原本 `triggers:` 的關鍵字融入 `description`：
@@ -129,29 +139,31 @@ description: >-
 ---
 ```
 
-### Step 6：全域 `grep` 排查並更新舊路徑引用
-使用工具搜尋全庫殘留引用：
+### Step 6：全域 `grep` 排查並更新舊路徑與相對連結
+使用工具搜尋全庫殘留引用與因目錄深度 `+1` 失效的相對連結：
 ```bash
-grep -rnE "plan/AGENT\.md|\[\[doc/|\[\[structure/|\[\[skills/|README-SKILLS\.md" \
+grep -rnE "plan/AGENT\.md|\[\[doc/|\[\[structure/|\[\[skills/|README-SKILLS\.md|\.\./" \
   --exclude-dir=.git --exclude-dir=refer .
 ```
 逐一更新以下檔案中的連結與章節參照：
 - `README.md`（目錄表格與手動步驟）
 - `plan/GIT-GUIDE.md`（將 `[[plan/AGENT.md]]` 改為 `[[AGENTS.md]]`，並對齊 `§3`、`§4`、`§5` 編號）
 - `plan/PROCESS.md`、`plan/MEMORY.md`、`plan/FEEDBACK.md`
-- `docs/specs/*`、`docs/architecture/*`、`docs/adr/*`
-- **`plan/cold-history.log`**：保留既有歷史紀錄不動，僅於檔尾追加本次遷移紀錄。
+- `docs/specs/*`、`docs/architecture/*`、`docs/adr/*`：**檢查所有 `../` 相對路徑**（因搬移後深度 `+1`，須改為 `../../` 或統一改寫為專案根相對 `[[Wiki Link]]`），完成後執行 `python3 scripts/sync_project.py --check` 驗證連結存在性。
+- **`plan/cold-history.log`**：保留既有歷史紀錄不動，**核對排序方向為由舊到新（Append-at-Bottom）**（若過去誤採由新到舊 Prepend-at-Top，`sync_project.py --check` 會報錯），僅於檔尾追加本次遷移紀錄。
 
-### Step 7：檢查自訂腳本與 CI 工作流
+### Step 7：小心合併腳本與重建 Git Hooks
+> [!CAUTION]
+> **實戰地雷 3（嚴禁盲目覆蓋客製化腳本）**：既有專案的 `scripts/bootstrap.py`、`scripts/sync_project.py` 或 CI 工作流常含有專案客製邏輯（如自訂檢查、特定建置參數）。**嚴禁直接整檔覆蓋**——務必先以 `diff` 比對新版範本腳本，再挑選併入所需強化（如 `project-meta.json` 讀寫、Type A 檢查、跨平台 Hook）。
 - 檢查 `.github/workflows/`、Makefile、或 `scripts/` 內自訂腳本是否寫死 `doc/`、`structure/`、`skills/`、`plan/AGENT.md`。
-- 若該專案未保留 `bootstrap.py`，確認 `sync_project.py` 與 `git_hook_validator.py` 運作正常（兩者預設檢查 `plan/` 與 `.md` 檔案，不綁死舊目錄名稱）。
+- 若採用新版 `scripts/sync_project.py` 與 `scripts/git_hook_validator.py`，請執行 `python3 scripts/install_hooks.py` 同步安裝 `.git/hooks/pre-commit` 與 `.git/hooks/commit-msg`。
 
 ### Step 8：執行 DoD 驗證清單
 - [ ] `wc -l -c AGENTS.md` 確認 ≤ 140 行且 < 10,000 bytes
-- [ ] `.agents/` 已不再被 `.gitignore` 忽略（`git status` 可看見 `.agents/skills/`）
+- [ ] `.agents/` 與 `project-meta.json` 已納入版控，且無殘留 `.sync-state.json`；執行 `git status --ignored` 確認無意外浮出之歷史暫存檔
 - [ ] 所有 `.agents/skills/*/SKILL.md` 僅含 `name` 與 `description`（無 `triggers:`）
-- [ ] 排除 `refer/` 與 `plan/cold-history.log` 後，無殘留 `plan/AGENT.md`、`[[doc/`、`[[structure/`、`[[skills/`、`README-SKILLS.md`
-- [ ] 執行 `python scripts/sync_project.py` 與專案單元測試全部通過
+- [ ] 排除 `refer/` 與 `plan/cold-history.log` 後，無殘留 `plan/AGENT.md`、`[[doc/`、`[[structure/`、`[[skills/`、`README-SKILLS.md` 或斷裂的 `../` 相對連結
+- [ ] 核對 `plan/cold-history.log` 由舊到新排序正確，且 `python3 scripts/sync_project.py --check` 與專案單元測試全部通過
 
 ---
 
@@ -164,4 +176,8 @@ grep -rnE "plan/AGENT\.md|\[\[doc/|\[\[structure/|\[\[skills/|README-SKILLS\.md"
 3. **Q：Antigravity (AGY) 的條件式規則檔要放哪裡？**
    - **A**：可自行在 `.agents/rules/` 建立規則檔（`.md`）。請注意 AGY 規則檔 Frontmatter 必須使用官方支援的 `trigger:` 欄位（例如 `always_on`、`model_decision`、`glob`、`manual`），並避免使用未支援的 camelCase 鍵名。
 4. **Q：為什麼不直接修改 `plan/cold-history.log` 裡的舊路徑？**
-   - **A**：`cold-history.log` 是不可變的歷史審計日誌（Append-Only）。保留當時提交的真實路徑能維持歷史真確性；僅需在檔尾追加一筆遷移日誌即可。
+   - **A**：`cold-history.log` 是不可變的歷史審計日誌（Append-Only）。保留當時提交的真實路徑能維持歷史真確性；僅需核對其排序為由舊到新（Append-at-Bottom），並於檔尾追加一筆遷移日誌即可。
+5. **Q：解除 `.gitignore` 舊規則或搬移目錄後，遇到未預期檔案浮出或 `../` 連結斷裂怎麼辦？**
+   - **A**：先執行 `git status --ignored` 清點舊目錄與 `.agents/` 內的本機暫存檔再行搬移；搬入 `docs/specs/` 或 `docs/architecture/` 後因層級加深 `+1`，須將 `../` 更新為 `../../` 或改用根相對 `[[Wiki Link]]`，並以 `python3 scripts/sync_project.py --check` 全面掃描。
+6. **Q：可以直接把新版 `scripts/bootstrap.py` 與 `scripts/sync_project.py` 整檔覆蓋到既有專案嗎？**
+   - **A**：**千萬不要。** 若既有專案已高度客製化腳本邏輯，整檔覆蓋會直接洗掉客製功能；請先用 `diff` 比對差異，僅挑選併入新版 `project-meta.json` 與靜態檢查邏輯。

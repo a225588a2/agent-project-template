@@ -6,7 +6,7 @@
 
 ## 目前狀態 (Current Status)
 
-- **當前進度**：[完成 v2 跨平台架構重構：`AGENTS.md` 根目錄化、`.agents/skills/` 標準化與 `docs/` 整併，新增 ADR 範本與 v1→v2 遷移指南]
+- **當前進度**：[完成 SlaveSim FB-001 ~ FB-006 工具鏈與遷移指南強化：SSOT `project-meta.json`、`sync_project.py` 4 階段管線與 `--check` 門禁、`git_hook_validator.py` / `pre-commit` 加固、`bootstrap.py` 零殘留初始化與 `v1-to-v2-guide.md` 實戰避坑強化]
 - **目前版本**：v1.0.4
 
 ---
@@ -21,6 +21,7 @@
 - [x] 升級 [[scripts/sync_project.py]] 與 [[scripts/git_hook_validator.py]] 支援 Type A Markdown 靜態 quality checks 與 Conventional Commits (Body 許中文)。
 - [x] 完成跨平台 Skill 庫架構建立與 Council Skill 化重構（`.agents/skills/council/SKILL.md`）。
 - [x] 完成 v2 跨平台架構重構（規範根目錄化至 [[AGENTS.md]]、`skills/` → `.agents/skills/`、`doc/` + `structure/` → [[docs/]]、新增 [[docs/adr/adr-template.md]] 與 [[docs/migration/v1-to-v2-guide.md]]）。
+- [x] 完成 SlaveSim FB-001 ~ FB-006 工具鏈與遷移指南強化（版控 SSOT `project-meta.json`、[[scripts/version_engine.py]] CalVer 修復、[[scripts/sync_project.py]] 4 階段與 `--check`、[[scripts/git_hook_validator.py]] 與 [[scripts/install_hooks.py]] `pre-commit`、[[scripts/bootstrap.py]] 零殘留初始化、[[docs/migration/v1-to-v2-guide.md]] 實戰避坑）。
 
 ---
 

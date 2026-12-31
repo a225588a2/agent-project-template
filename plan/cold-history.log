@@ -36,3 +36,12 @@
   * Move skills/ to .agents/skills/ (agentskills.io compliant, remove triggers: key, unignore .agents/ in .gitignore, add local override ignores).
   * Consolidate doc/ -> docs/specs/ and structure/ -> docs/architecture/, add docs/adr/adr-template.md and template-only docs/migration/v1-to-v2-guide.md.
   * Update scripts/bootstrap.py (exclude docs/migration, copy .agents/ and scripts/ without __pycache__) and synchronize README.md and plan/ documentation.
+
+[2026/12/31 v1.0.4+] Implement SlaveSim FB-001 ~ FB-006 toolchain and migration guide hardening
+- todo_ref: null
+- commit: docs(migration): add v1-to-v2 pitfalls and sync
+- summary:
+  * Track project-meta.json as Git SSOT, fix CalVerStrategy.bump (1.0.YYYYMMDD.Z), and unify bootstrap cold-history.log format.
+  * Implement 4-stage scripts/sync_project.py pipeline with --check Type A static gates, --dry-run, and optional --bump.
+  * Harden git_hook_validator.py, add cross-platform pre-commit + commit-msg hooks, and exclude bootstrap.py / __pycache__ from targets.
+  * Add v1-to-v2 migration pitfalls, project-meta.json migration steps, and cold-history.log ordering checks to docs/migration/v1-to-v2-guide.md.

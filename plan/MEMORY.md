@@ -22,6 +22,13 @@
 
 ## ⚡ 最近變更索引 (Recent Change Indexes - Last 3~5 Entries)
 
+### [2026-12-31] SlaveSim FB-001 ~ FB-006 工具鏈與遷移指南強化
+- **變更項目**：
+  * 版控 SSOT 轉正：以受版控 `project-meta.json` 取代 `.sync-state.json`，修復 [[scripts/version_engine.py]] `CalVerStrategy.bump` 格式為 `1.0.YYYYMMDD.Z`，並統一 [[scripts/bootstrap.py]] 產出結構化 Append-at-Bottom [[plan/cold-history.log]]。
+  * 實作 [[scripts/sync_project.py]] 4 階段管線（純標準庫＋可選 PyYAML），支援 `--check` Type A 靜態門禁、`--dry-run`、選用 `--bump` 與冪等 `PROCESS.md` / `MEMORY.md` 滾動索引同步。
+  * 加固 [[scripts/git_hook_validator.py]]（`#` 註解過濾、原生 Merge/Revert 放行、`!` 支援、`>72` warning-only）並於 [[scripts/install_hooks.py]] 安裝跨平台 `pre-commit` + `commit-msg`；[[scripts/bootstrap.py]] 複製時排除自身並消除 `__pycache__`。
+  * 補齊 [[docs/migration/v1-to-v2-guide.md]] 實戰地雷（`.agents/` 清理與 `git status --ignored`、目錄深度 `+1` `../` 連結、`bootstrap.py` / `sync_project.py` 先 diff 再合併、`project-meta.json` 與 `cold-history.log` 排序檢查）。
+
 ### [2026-12-30] refactor(template): adopt v2 cross-platform layout (AGENTS.md, .agents/skills, docs/)
 - **變更項目**：
   * 將原置於 `plan/` 的規範檔瘦身重整並搬移至根目錄 [[AGENTS.md]]（Tier 1 憲法＋路由表，含 `@KEEP:TEMPLATE` 包裹初始化守則）。
