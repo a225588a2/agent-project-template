@@ -31,6 +31,7 @@ DATE_HEADER_PATTERN = re.compile(r"^\[(\d{4}/\d{2}/\d{2})\b")
 SEMVER_PATTERN = re.compile(r"^v\d+\.\d+\.\d+(?:-[\w.\-]+)?$")
 CALVER_PATTERN = re.compile(r"^v\d+\.\d+\.\d{8}\.\d+(?:-[\w.\-]+)?$")
 KEBAB_MD_PATTERN = re.compile(r"^[a-z0-9][a-z0-9\-]*\.md$")
+UPPER_MD_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9\-]*\.md$")
 EXCLUDED_DIRS = {
     ".git", ".venv", "venv", "node_modules", "logs", "refer", ".council", "__pycache__"
 }
@@ -119,15 +120,21 @@ def sync_process_md(repo_root: str, latest_entry: Optional[dict], target_version
     with open(process_path, "r", encoding="utf-8") as f:
         original = f.read()
 
+    lines = original.splitlines(keepends=True)
     todo_ref = (latest_entry or {}).get("todo_ref") or ""
     valid_todo = bool(todo_ref and todo_ref.lower() not in {"null", "none", "n/a", "-"})
+    matched = valid_todo and any(
+        re.match(r"^\s*- \[[xX]\]\s+", ln) and todo_ref in ln
+        for ln in lines
+    )
     updated_lines: List[str] = []
-    for line in original.splitlines(keepends=True):
+    for line in lines:
         if re.match(r"^- \*\*目前版本\*\*：.*$", line.rstrip("\r\n")):
             ending = "\n" if line.endswith("\n") else ""
             line = f"- **目前版本**：{target_version}{ending}"
-        elif valid_todo and re.match(r"^\s*- \[ \]\s+", line) and todo_ref in line:
+        elif valid_todo and not matched and re.match(r"^\s*- \[ \]\s+", line) and todo_ref in line:
             line = line.replace("- [ ]", "- [x]", 1)
+            matched = True
         updated_lines.append(line)
 
     updated = "".join(updated_lines)
@@ -238,6 +245,8 @@ def _check_markdown_tree(repo_root: str, errors: List[str]) -> None:
             rel_path = os.path.relpath(fpath, repo_root).replace(os.sep, "/")
             if rel_path.startswith("docs/") and fname != "README.md" and not KEBAB_MD_PATTERN.match(fname):
                 errors.append(f"[Type A] Non-kebab-case filename in docs/: {rel_path}")
+            if os.path.dirname(rel_path) == "plan" and not UPPER_MD_PATTERN.match(fname):
+                errors.append(f"[Type A] Non-UPPER-CASE filename in plan/: {rel_path}")
             with open(fpath, "r", encoding="utf-8") as f:
                 blocks, prose = _extract_blocks_and_prose(f.read())
 

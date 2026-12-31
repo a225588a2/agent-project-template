@@ -51,7 +51,7 @@
 
 <!-- @KEEP:CALVER -->
 ### 模式 B：CalVer 日期導向版本 (適用於筆記/日誌/資料專案)
-- **版本號格式**：`vYYYY.MM.DD` 或 `v1.0.YYYYMMDD.Z` (例如 `v1.0.20260728.1`)
+- **版本號格式**：`vX.Y.YYYYMMDD.Z`（預設 `v1.0.YYYYMMDD.Z`，例如 `v1.0.20260728.1`）
 - **Commit 標題格式**：以版本號開頭加上摘要 (`v1.0.20260728.1 Summary`)
 - **Commit 規範**：Header 強制規範 (CalVer 前綴)，Body 不限制/允許使用中文說明 (Permitted CJK, not forced)。
 - **分支模型**：**輕量單主線 (`main` + 隨選分支)**，允許直接提交至 `main`。
@@ -69,7 +69,7 @@
 2. **`commit-msg` Header 格式**（呼叫 [[scripts/git_hook_validator.py]]）：過濾 `#` 註解與空行後驗證 Conventional Commits 正則（支援 `!` 破壞性變更與 `scope` 含 `/` `.`），自動放行 Git 原生 `Merge ...` / `Revert "..."`，超過 72 字元僅發 `[WARNING]` 不阻斷。
 <!-- @END:SEMVER -->
 <!-- @KEEP:CALVER -->
-2. **`commit-msg` Header 格式**（呼叫 [[scripts/git_hook_validator.py]]）：過濾 `#` 註解與空行後驗證 CalVer 前綴正則（`v1.0.YYYYMMDD.Z summary`），自動放行 Git 原生 `Merge ...` / `Revert "..."`，超過 72 字元僅發 `[WARNING]` 不阻斷。
+2. **`commit-msg` Header 格式**（呼叫 [[scripts/git_hook_validator.py]]）：過濾 `#` 註解與空行後驗證 CalVer 前綴正則（`vX.Y.YYYYMMDD.Z summary`，預設 `v1.0.YYYYMMDD.Z`），自動放行 Git 原生 `Merge ...` / `Revert "..."`，超過 72 字元僅發 `[WARNING]` 不阻斷。
 <!-- @END:CALVER -->
 3. **Commit Body 說明**：Body 不限制/允許使用中文說明 (Permitted CJK, not forced)。
 

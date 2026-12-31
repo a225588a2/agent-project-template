@@ -14,14 +14,14 @@
    - 配合 Conventional Commits 與 Gitflow 雙主線模型。
 <!-- @END:SEMVER -->
 <!-- @KEEP:CALVER -->
-2. **Git 版本控制 - CalVer 日期導向 (`vYYYY.MM.DD` / `v1.0.YYYYMMDD.Z`)**：
+2. **Git 版本控制 - CalVer 日期導向 (`vX.Y.YYYYMMDD.Z`，預設 `v1.0.YYYYMMDD.Z`)**：
    - 適用於個人筆記、每日日誌、資料整理專案，輕量單主線模型。
 <!-- @END:CALVER -->
 3. **單一寫入者原則 (Single Writer Rule)**：
    - 開放 AI 主動調度 Sub-Agent，但 Sub-Agent 僅具備唯讀或 `.council/` 暫存寫入權限。所有全局狀態同步與 Log / Memory 寫入統一由 Parent Agent 單線執行，防範 Race Condition。
 4. **三維客觀 DoD 矩陣 (Three-Dimensional DoD Matrix)**：
    - **Type C (代碼改動)**：強制 100% 單元測試綠燈通過。
-   - **Type A (純 Markdown/文檔)**：自動校驗檔案大小寫命名、內嵌 JSON/YAML/Mermaid 語法解析、`[[Wiki Link]]` 存在性，且無違規內部 `file:///` 連結。
+   - **Type A (純 Markdown/文檔)**：自動校驗檔名規範（`plan/` UPPER-CASE 與 `docs/` kebab-case）、內嵌 JSON 與選用 PyYAML 語法、`[[Wiki Link]]` 存在性，且無違規內部 `file:///` 連結。
 
 ---
 
@@ -190,7 +190,7 @@ python3 scripts/sync_project.py [--bump patch|minor|major] [--check] [--dry-run]
 ```
 
 ### 核心功能與規範：
-1. **Type A 靜態品質關卡**：自動檢查 Markdown 檔案大小寫命名、內嵌 JSON/YAML/Mermaid 語法解析、校驗 `[[Wiki Link]]` 存在性且無違規內部 `file:///` 連結。
+1. **Type A 靜態品質關卡**：自動檢查檔名規範（`plan/` UPPER-CASE 與 `docs/` kebab-case）、內嵌 JSON 與選用 PyYAML 語法、校驗 `[[Wiki Link]]` 存在性且無違規內部 `file:///` 連結。
 <!-- @KEEP:SEMVER -->
 2. **自動推升版本**：依選定策略（SemVer 2.0）自動計算下一版號。
 <!-- @END:SEMVER -->

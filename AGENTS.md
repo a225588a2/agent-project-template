@@ -70,10 +70,10 @@
 - **SemVer 2.0**：版號 `vMAJOR.MINOR.PATCH`；Header 嚴格符合 Conventional Commits 正則 (`type(scope): summary`)；Body 允許中文。`main` 發布須用附註標籤 (`git tag -a vX.X.X -m "..."`)，且 `--no-ff` 合併後須立即 `develop` 快進 (`--ff-only`) 至 `main`。
 <!-- @END:SEMVER -->
 <!-- @KEEP:CALVER -->
-- **CalVer**：版號 `vYYYY.MM.DD` 或 `v1.0.YYYYMMDD.Z`；Header 嚴格符合 CalVer 前綴正則；Body 允許中文。
+- **CalVer**：版號 `vX.Y.YYYYMMDD.Z`（預設 `v1.0.YYYYMMDD.Z`）；Header 嚴格符合 CalVer 前綴正則；Body 允許中文。
 <!-- @END:CALVER -->
 - **Hook 自我糾錯**：變更後執行 [[scripts/sync_project.py]]；若 Git Hook 攔截，最多 2 次自我修正，否則以 `WIP --no-verify` 暫存並請求人工介入。
-- **三維 DoD 矩陣**：(1) **Type C** 代碼變更須 100% 單元測試綠燈；(2) **Type A** 文件變更須通過 [[scripts/sync_project.py]] 檢查（檔名大小寫/kebab-case、JSON/YAML/Mermaid 語法、`[[Wiki Link]]` 存在性，且**無違規內部 `file:///` 連結**）；(3) **狀態同步**完成 [[plan/PROCESS.md]] 與 [[plan/MEMORY.md]] 更新。
+- **三維 DoD 矩陣**：(1) **Type C** 代碼變更須 100% 單元測試綠燈；(2) **Type A** 文件變更須通過 [[scripts/sync_project.py]] 檢查（檔名規範 `plan/` UPPER-CASE 與 `docs/` kebab-case、內嵌 JSON 與選用 PyYAML 語法、`[[Wiki Link]]` 存在性，且**無違規內部 `file:///` 連結**）；(3) **狀態同步**完成 [[plan/PROCESS.md]] 與 [[plan/MEMORY.md]] 更新。
 
 ---
 
