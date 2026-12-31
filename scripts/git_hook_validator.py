@@ -16,23 +16,26 @@ SEMVER_PATTERN = rf"^({'|'.join(COMMIT_TYPES)})(\([a-zA-Z0-9_\-]+\))?: .+"
 CALVER_PATTERN = r"^v\d+\.\d+\.\d{8}\.\d+\s+.+"
 
 
-def _find_sync_state() -> Optional[str]:
-    """Search upward from script directory to find .sync-state.json."""
+def _find_meta_file() -> Optional[str]:
+    """Search upward from script directory to find project-meta.json (fallback .sync-state.json)."""
     current = os.path.dirname(os.path.abspath(__file__))
     while current != os.path.dirname(current):
-        candidate = os.path.join(current, ".sync-state.json")
-        if os.path.exists(candidate):
-            return candidate
+        meta = os.path.join(current, "project-meta.json")
+        if os.path.exists(meta):
+            return meta
+        legacy = os.path.join(current, ".sync-state.json")
+        if os.path.exists(legacy):
+            return legacy
         current = os.path.dirname(current)
     return None
 
 
 def _read_strategy() -> str:
-    """Read version strategy from .sync-state.json."""
-    state_file = _find_sync_state()
-    if state_file:
+    """Read version strategy from project-meta.json (or legacy .sync-state.json)."""
+    meta_file = _find_meta_file()
+    if meta_file:
         try:
-            with open(state_file, "r", encoding="utf-8") as f:
+            with open(meta_file, "r", encoding="utf-8") as f:
                 return json.load(f).get("version_strategy", "semver")
         except (json.JSONDecodeError, IOError):
             pass

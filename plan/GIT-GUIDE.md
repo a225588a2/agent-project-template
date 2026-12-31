@@ -18,7 +18,7 @@
 
 ## 2. 雙軌版本策略規範 (Dual Versioning Strategy)
 
-本專案支援 **雙軌版本模式**，於專案初始化 ([[scripts/bootstrap.py]]) 時鎖定寫入 `.sync-state.json`：
+本專案支援 **雙軌版本模式**，於專案初始化 ([[scripts/bootstrap.py]]) 時鎖定寫入 `project-meta.json`：
 <!-- @KEEP:TEMPLATE -->
 - **未選定機制清理規範 (Unselected Mechanism Cleanup Rule)**：於專案初始化 ([[scripts/bootstrap.py]]) 完成特定 Git 維護機制（SemVer 2.0 或 CalVer）選擇後，必須明確移除未選定機制之相應設定、邏輯與說明檔，確保專案僅保留所選定之單一維護機制。
 <!-- @END:TEMPLATE -->
@@ -64,7 +64,7 @@
 專案配置了 `pre-commit` 與 `commit-msg` Git Hooks（位於 `.git/hooks/`）：
 
 ### 驗證規則
-1. **版號一致性**：確保 [[plan/PROCESS.md]]、[[plan/cold-history.log]] 與 `.sync-state.json` 的版號一致。
+1. **版號一致性**：確保 [[plan/PROCESS.md]]、[[plan/cold-history.log]] 與 `project-meta.json` 的版號一致。
 <!-- @KEEP:SEMVER -->
 2. **Commit Header 格式**：檢查 Conventional Commits 正則。
 <!-- @END:SEMVER -->

@@ -111,7 +111,7 @@ def _resolve_repo_root() -> str:
     """Locate the template repository root."""
     current = os.path.dirname(os.path.abspath(__file__))
     while current != os.path.dirname(current):
-        if os.path.exists(os.path.join(current, '.sync-state.json')):
+        if os.path.exists(os.path.join(current, 'project-meta.json')):
             return current
         if os.path.exists(os.path.join(current, '.git')):
             return current
@@ -162,23 +162,22 @@ def _copy_file(src: str, dst: str) -> None:
 # Fresh File Generators
 # ---------------------------------------------------------------------------
 
-def _generate_sync_state(target: str, name: str, strategy: str) -> None:
+def _generate_project_meta(target: str, name: str, strategy: str) -> str:
     now = datetime.now()
     if strategy == 'calver':
         version = f"v1.0.{now.strftime('%Y%m%d')}.1"
     else:
         version = "v0.1.0"
-    state = {
+    meta = {
+        "name": name,
         "version": version,
         "version_strategy": strategy,
-        "last_updated": now.isoformat(),
-        "last_todo_ref": None,
-        "last_commit_summary": f"Initialize project: {name}"
     }
-    path = os.path.join(target, '.sync-state.json')
+    path = os.path.join(target, 'project-meta.json')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(state, f, indent=2, ensure_ascii=False)
+        json.dump(meta, f, indent=2, ensure_ascii=False)
         f.write('\n')
+    return version
 
 
 def _generate_target_md(target: str, name: str) -> None:
@@ -215,15 +214,15 @@ def _generate_target_md(target: str, name: str) -> None:
         f.write(content)
 
 
-def _generate_process_md(target: str) -> None:
-    content = """# 專案進度與開發計畫 (Process)
+def _generate_process_md(target: str, version: str) -> None:
+    content = f"""# 專案進度與開發計畫 (Process)
 
 ---
 
 ## 目前狀態 (Current Status)
 
 - **當前進度**：[專案初始化完成]
-- **目前版本**：見 `.sync-state.json`
+- **目前版本**：{version}
 
 ---
 
@@ -270,14 +269,19 @@ def _generate_memory_md(target: str, name: str, strategy: str) -> None:
         f.write(content)
 
 
-def _generate_cold_history(target: str, name: str) -> None:
+def _generate_cold_history(target: str, name: str, strategy: str,
+                           version: str, init_commit_msg: str) -> None:
     path = os.path.join(target, 'plan', 'cold-history.log')
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    now = datetime.now().strftime('%Y-%m-%d %H:%M')
+    date_str = datetime.now().strftime('%Y/%m/%d')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(f"# Cold History Log - {name}\n\n")
-        f.write(f"## [{now}] Project Initialized\n")
-        f.write(f"- Bootstrapped from agent-project-template.\n")
+        f.write(
+            f"[{date_str} {version}] Project Initialized\n"
+            f"- todo_ref: 專案初始化完成 (Project Initialized)\n"
+            f"- commit: {init_commit_msg}\n"
+            f"- summary:\n"
+            f"  * Bootstrapped from agent-project-template.\n"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -406,15 +410,19 @@ def bootstrap(target_dir: str, name: str, strategy: str,
         print(f"  [MODULE] {mod.strip()}/")
 
     # --- 4. Generate fresh files ---
-    _generate_sync_state(target, name, strategy)
-    print(f"  [GEN]    .sync-state.json")
+    version = _generate_project_meta(target, name, strategy)
+    print(f"  [GEN]    project-meta.json")
+    if strategy == 'semver':
+        init_commit_msg = 'feat(init): initialize project structure'
+    else:
+        init_commit_msg = f'{version} Initialize project structure'
     _generate_target_md(target, name)
     print(f"  [GEN]    plan/TARGET.md")
-    _generate_process_md(target)
+    _generate_process_md(target, version)
     print(f"  [GEN]    plan/PROCESS.md")
     _generate_memory_md(target, name, strategy)
     print(f"  [GEN]    plan/MEMORY.md")
-    _generate_cold_history(target, name)
+    _generate_cold_history(target, name, strategy, version, init_commit_msg)
     print(f"  [GEN]    plan/cold-history.log")
 
     # --- 5. Git initialization ---
@@ -423,16 +431,10 @@ def bootstrap(target_dir: str, name: str, strategy: str,
     _check_git_author(target)
     _run_git('git add .', target)
 
+    _run_git(f'git commit -m "{init_commit_msg}" --no-verify', target)
     if strategy == 'semver':
-        commit_msg = 'feat(init): initialize project structure'
-        _run_git(f'git commit -m "{commit_msg}" --no-verify', target)
         _run_git('git branch develop', target)
         print(f"  [GIT]    Created branch: develop")
-    else:
-        now = datetime.now()
-        version = f"v1.0.{now.strftime('%Y%m%d')}.1"
-        commit_msg = f'{version} Initialize project structure'
-        _run_git(f'git commit -m "{commit_msg}" --no-verify', target)
 
     # --- 6. Install hooks ---
     try:

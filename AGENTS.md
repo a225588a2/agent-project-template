@@ -65,7 +65,7 @@
 
 ## §4. 版本控制與 DoD 摘要
 
-詳細 Git 流程與分支操作見 [[plan/GIT-GUIDE.md]]。
+詳細 Git 流程與分支操作見 [[plan/GIT-GUIDE.md]]。`project-meta.json` 為版控 SSOT，`plan/cold-history.log` 採由舊到新檔尾追加 `[YYYY/MM/DD vX.Y.Z] Summary` 格式。
 <!-- @KEEP:SEMVER -->
 - **SemVer 2.0**：版號 `vMAJOR.MINOR.PATCH`；Header 嚴格符合 Conventional Commits 正則 (`type(scope): summary`)；Body 允許中文。`main` 發布須用附註標籤 (`git tag -a vX.X.X -m "..."`)，且 `--no-ff` 合併後須立即 `develop` 快進 (`--ff-only`) 至 `main`。
 <!-- @END:SEMVER -->
