@@ -7,7 +7,7 @@
 ## 1. 作者簽名與身份規範 (Author Signature)
 
 本專案要求所有 Commit 必須具備明確的作者簽名，防止提交身份混亂：
-- 於專案初始化時，[[scripts/bootstrap.py]] 會自動檢查並引導配置。
+- 於專案初始化時，`scripts/bootstrap.py` 會自動檢查並引導配置。
 - 手動配置指令：
   ```bash
   git config user.name "Your Name"
@@ -18,7 +18,7 @@
 
 ## 2. 雙軌版本策略規範 (Dual Versioning Strategy)
 
-本專案支援 **雙軌版本模式**，於專案初始化 ([[scripts/bootstrap.py]]) 時鎖定寫入 `project-meta.json`：
+本專案支援 **雙軌版本模式**，於專案初始化 (`scripts/bootstrap.py`) 時鎖定寫入 `project-meta.json`：
 <!-- @KEEP:TEMPLATE -->
 - **未選定機制清理規範 (Unselected Mechanism Cleanup Rule)**：於專案初始化 ([[scripts/bootstrap.py]]) 完成特定 Git 維護機制（SemVer 2.0 或 CalVer）選擇後，必須明確移除未選定機制之相應設定、邏輯與說明檔，確保專案僅保留所選定之單一維護機制。
 <!-- @END:TEMPLATE -->
@@ -61,15 +61,15 @@
 
 ## 3. Git Hook 自動驗證與修復機制
 
-專案配置了 `pre-commit` 與 `commit-msg` Git Hooks（位於 `.git/hooks/`）：
+專案配置了 `pre-commit` 與 `commit-msg` Git Hooks（位於 `.git/hooks/`，由 [[scripts/install_hooks.py]] 跨平台探測 `.venv` / `python3` / `python` 安裝）：
 
 ### 驗證規則
-1. **版號一致性**：確保 [[plan/PROCESS.md]]、[[plan/cold-history.log]] 與 `project-meta.json` 的版號一致。
+1. **`pre-commit` 靜態門禁**（呼叫 `python3 scripts/sync_project.py --check`）：確保 `project-meta.json`、[[plan/PROCESS.md]]、[[plan/cold-history.log]] 版號與時間序一致，並通過 Type A Markdown 靜態檢查。
 <!-- @KEEP:SEMVER -->
-2. **Commit Header 格式**：檢查 Conventional Commits 正則。
+2. **`commit-msg` Header 格式**（呼叫 [[scripts/git_hook_validator.py]]）：過濾 `#` 註解與空行後驗證 Conventional Commits 正則（支援 `!` 破壞性變更與 `scope` 含 `/` `.`），自動放行 Git 原生 `Merge ...` / `Revert "..."`，超過 72 字元僅發 `[WARNING]` 不阻斷。
 <!-- @END:SEMVER -->
 <!-- @KEEP:CALVER -->
-2. **Commit Header 格式**：檢查 CalVer 前綴正則。
+2. **`commit-msg` Header 格式**（呼叫 [[scripts/git_hook_validator.py]]）：過濾 `#` 註解與空行後驗證 CalVer 前綴正則（`v1.0.YYYYMMDD.Z summary`），自動放行 Git 原生 `Merge ...` / `Revert "..."`，超過 72 字元僅發 `[WARNING]` 不阻斷。
 <!-- @END:CALVER -->
 3. **Commit Body 說明**：Body 不限制/允許使用中文說明 (Permitted CJK, not forced)。
 

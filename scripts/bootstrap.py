@@ -374,7 +374,7 @@ def bootstrap(target_dir: str, name: str, strategy: str,
     copy_dirs = [
         ('docs', ['migration']),
         ('.agents', []),
-        ('scripts', ['__pycache__']),
+        ('scripts', ['__pycache__', 'bootstrap.py']),
     ]
     for d, excludes in copy_dirs:
         src = os.path.join(repo_root, d)
@@ -440,11 +440,17 @@ def bootstrap(target_dir: str, name: str, strategy: str,
     try:
         hooks_installer = os.path.join(target, 'scripts', 'install_hooks.py')
         if os.path.exists(hooks_installer):
-            # Import and call directly instead of subprocess to avoid path issues
+            # Import and call directly without writing __pycache__ into target
+            prev_dont_write = sys.dont_write_bytecode
+            sys.dont_write_bytecode = True
             sys.path.insert(0, os.path.join(target, 'scripts'))
-            from install_hooks import install_hooks as _install
-            _install(target)
-            sys.path.pop(0)
+            try:
+                from install_hooks import install_hooks as _install
+                _install(target)
+            finally:
+                if sys.path and sys.path[0] == os.path.join(target, 'scripts'):
+                    sys.path.pop(0)
+                sys.dont_write_bytecode = prev_dont_write
     except Exception as e:
         print(f"[WARNING] Could not install hooks: {e}")
 

@@ -46,7 +46,7 @@
 
 * **`source/`** (最後造出來的成品車)：放置最終產出的主檔案（例如：可執行程式原始碼、核心交付物）。
 * **`test/`** (驗證可靠性的實驗室)：放置單元測試、自動化驗證腳本或 Mock 程式。
-* **`scripts/`** (輔助工具車間)：放置輔助腳本（[[scripts/version_engine.py]], [[scripts/bootstrap.py]], [[scripts/sync_project.py]], [[scripts/git_hook_validator.py]]）。
+* **`scripts/`** (輔助工具車間)：放置輔助腳本（[[scripts/version_engine.py]], [[scripts/sync_project.py]], [[scripts/git_hook_validator.py]]）。
 * **`logs/`** (儀表板與黑盒子)：選用目錄，放置系統運行階段日誌、排程報告與中間過程暫存檔（冷歷史日誌已劃歸 [[plan/cold-history.log]]）。
 * **`refer/`** (原料倉庫與背景資料)：放置原始輸入資料（Raw Data）、客戶原始文件與參考文獻。
 
@@ -69,9 +69,9 @@
    - *決策問題*：「本專案是否包含大量外部原始資料、參考文獻、法規標準、或客戶提供的背景資料？」
    - *若有* ➜ 啟用 `refer/`。
 
+<!-- @KEEP:TEMPLATE -->
 ---
 
-<!-- @KEEP:TEMPLATE -->
 ## 🤖 如何在「Agent 層面」與「檔案層面」調用本範本 (Usage Guide)
 
 使用本模板時，**使用者完全無需手動複製整包專案檔案**，可透過 AI Agent 一指 Prompt 指引或 CLI 工具腳本輕鬆建立新專案：
