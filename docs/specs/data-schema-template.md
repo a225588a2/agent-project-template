@@ -1,5 +1,5 @@
 <!-- [TEMPLATE ELEMENT / 模板要素] -->
-> **說明**：本檔案為 AI 專案模板之資料與配置規格範本 (`data-schema-template.md`)。專案初始化時應依本範本複製並建立專案實作檔 `doc/data-schema.md`。
+> **說明**：本檔案為 AI 專案模板之資料與配置規格範本 (`data-schema-template.md`)。專案初始化時應依本範本複製並建立專案實作檔 `docs/specs/data-schema.md`。
 
 # 資料與配置規格書模板 (Data Schema)
 

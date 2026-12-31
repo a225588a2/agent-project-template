@@ -71,11 +71,15 @@ dmypy.json
 .vscode/
 .cursor/
 .obsidian/
-.agents/
 .DS_Store
 Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
+
+# Agent 個人本機覆寫檔（共享之 AGENTS.md 與 .agents/ 應納入版本控制）
+AGENTS.override.md
+CLAUDE.local.md
+.agents/*.local.*
 
 # ==========================================
 # 專案運行日誌 (Logs)
@@ -89,8 +93,3 @@ logs/*
 # 議會臨時交接目錄 (Multi-Agent Council Handoff)
 # ==========================================
 .council/
-
-# ==========================================
-# 專案運行狀態檔 (Sync State)
-# ==========================================
-.sync-state.json

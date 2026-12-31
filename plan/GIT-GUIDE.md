@@ -7,7 +7,7 @@
 ## 1. 作者簽名與身份規範 (Author Signature)
 
 本專案要求所有 Commit 必須具備明確的作者簽名，防止提交身份混亂：
-- 於專案初始化時，[[scripts/bootstrap.py]] 會自動檢查並引導配置。
+- 於專案初始化時，`scripts/bootstrap.py` 會自動檢查並引導配置。
 - 手動配置指令：
   ```bash
   git config user.name "Your Name"
@@ -18,8 +18,10 @@
 
 ## 2. 雙軌版本策略規範 (Dual Versioning Strategy)
 
-本專案支援 **雙軌版本模式**，於專案初始化 ([[scripts/bootstrap.py]]) 時鎖定寫入 `.sync-state.json`：
+本專案支援 **雙軌版本模式**，於專案初始化 (`scripts/bootstrap.py`) 時鎖定寫入 `project-meta.json`：
+<!-- @KEEP:TEMPLATE -->
 - **未選定機制清理規範 (Unselected Mechanism Cleanup Rule)**：於專案初始化 ([[scripts/bootstrap.py]]) 完成特定 Git 維護機制（SemVer 2.0 或 CalVer）選擇後，必須明確移除未選定機制之相應設定、邏輯與說明檔，確保專案僅保留所選定之單一維護機制。
+<!-- @END:TEMPLATE -->
 
 <!-- @KEEP:SEMVER -->
 ### 模式 A：SemVer 2.0 語意化版本 (適用於程式碼/軟體/套件專案)
@@ -42,14 +44,14 @@
   - ⚠️ **維持雙主線同步 (Fast-forward develop)**：當 `develop` 成功 `--no-ff` 合併至 `main` 且發布完成後，**必須立即**將 `develop` 切換並快進 (`git checkout develop && git merge main --ff-only`) 至 `main` 的最新 HEAD。這可確保下次在 `develop` 上的 Commit 能維持 Git Tree 完美的拱門結構。
 - **主題分支生命週期**：
   1. 從 `develop` 切出（`git checkout -b <type>/<short-name> develop`）
-  2. 完成開發並通過 DoD 驗證（參照 [[plan/AGENT.md]] §5）
+  2. 完成開發並通過 DoD 驗證（參照 [[AGENTS.md]] §4）
   3. 以 `--no-ff` 合併回 `develop`
-  4. 本地清理（`git branch -d <type>/<short-name>`，若 `-d` 失敗禁止使用 `-D` 強刪，參照 [[plan/AGENT.md]] §6）
+  4. 本地清理（`git branch -d <type>/<short-name>`，若 `-d` 失敗禁止使用 `-D` 強刪，參照 [[AGENTS.md]] §5）
 <!-- @END:SEMVER -->
 
 <!-- @KEEP:CALVER -->
 ### 模式 B：CalVer 日期導向版本 (適用於筆記/日誌/資料專案)
-- **版本號格式**：`vYYYY.MM.DD` 或 `v1.0.YYYYMMDD.Z` (例如 `v1.0.20260728.1`)
+- **版本號格式**：`vX.Y.YYYYMMDD.Z`（預設 `v1.0.YYYYMMDD.Z`，例如 `v1.0.20260728.1`）
 - **Commit 標題格式**：以版本號開頭加上摘要 (`v1.0.20260728.1 Summary`)
 - **Commit 規範**：Header 強制規範 (CalVer 前綴)，Body 不限制/允許使用中文說明 (Permitted CJK, not forced)。
 - **分支模型**：**輕量單主線 (`main` + 隨選分支)**，允許直接提交至 `main`。
@@ -59,15 +61,15 @@
 
 ## 3. Git Hook 自動驗證與修復機制
 
-專案配置了 `pre-commit` 與 `commit-msg` Git Hooks（位於 `.git/hooks/`）：
+專案配置了 `pre-commit` 與 `commit-msg` Git Hooks（位於 `.git/hooks/`，由 [[scripts/install_hooks.py]] 跨平台探測 `.venv` / `python3` / `python` 安裝）：
 
 ### 驗證規則
-1. **版號一致性**：確保 [[plan/PROCESS.md]]、[[plan/cold-history.log]] 與 `.sync-state.json` 的版號一致。
+1. **`pre-commit` 靜態門禁**（呼叫 `python3 scripts/sync_project.py --check`）：確保 `project-meta.json`、[[plan/PROCESS.md]]、[[plan/cold-history.log]] 版號與時間序一致，並通過 Type A Markdown 靜態檢查。
 <!-- @KEEP:SEMVER -->
-2. **Commit Header 格式**：檢查 Conventional Commits 正則。
+2. **`commit-msg` Header 格式**（呼叫 [[scripts/git_hook_validator.py]]）：過濾 `#` 註解與空行後驗證 Conventional Commits 正則（支援 `!` 破壞性變更與 `scope` 含 `/` `.`），自動放行 Git 原生 `Merge ...` / `Revert "..."`，超過 72 字元僅發 `[WARNING]` 不阻斷。
 <!-- @END:SEMVER -->
 <!-- @KEEP:CALVER -->
-2. **Commit Header 格式**：檢查 CalVer 前綴正則。
+2. **`commit-msg` Header 格式**（呼叫 [[scripts/git_hook_validator.py]]）：過濾 `#` 註解與空行後驗證 CalVer 前綴正則（`vX.Y.YYYYMMDD.Z summary`，預設 `v1.0.YYYYMMDD.Z`），自動放行 Git 原生 `Merge ...` / `Revert "..."`，超過 72 字元僅發 `[WARNING]` 不阻斷。
 <!-- @END:CALVER -->
 3. **Commit Body 說明**：Body 不限制/允許使用中文說明 (Permitted CJK, not forced)。
 
@@ -87,4 +89,4 @@
 |------|------|------|
 | 撤銷未暫存的檔案變更 | `git checkout -- <file>` | 僅影響工作目錄 |
 | 修改最近一次 Commit 訊息 | `git commit --amend` | 僅限尚未 push 的 Commit |
-| 對已 push 的歷史做 rebase/reset | 需經 T3 決策流程 | 參照 [[plan/AGENT.md]] §3.1 取得使用者授權 |
+| 對已 push 的歷史做 rebase/reset | 需經 T3 決策流程 | 參照 [[AGENTS.md]] §3 取得使用者授權 |

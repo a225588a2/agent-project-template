@@ -10,22 +10,26 @@
 
 > [說明：請在此列出專案目錄下各主要檔案的結構，方便新加入者快速了解每個檔案的物理位置]
 
-```
+```text
 [專案根目錄]/
-├── plan/                     # 必要：專案管理與規範
-├── doc/                      # 必要：細部規格定義
-├── structure/                # 必要：架構與關係藍圖
+├── AGENTS.md                 # 必要：Agent Tier 1 全域憲法與路由表
+├── .agents/skills/           # 必要：跨平台 Agent Skills 技能庫
+├── plan/                     # 必要：專案管理、進度與記憶索引
+├── docs/
+│   ├── specs/                # 必要：細部功能與資料規格定義
+│   ├── architecture/         # 必要：架構藍圖與模組職責地圖
+│   └── adr/                  # 必要：架構決策紀錄 (ADR)
 ├── README.md                 # 專案說明書
 │
 ├── [以下為本專案啟用的參考/自訂目錄]
 ├── source/                   # 成品/原始碼存放區
 │   ├── main.py               # 範例：應用程式啟動入口
-│   ├── data-cleaner.py        # 範例：資料前處理與過濾模組
-│   └── config-loader.py       # 範例：設定檔讀取模組
+│   ├── data-cleaner.py       # 範例：資料前處理與過濾模組
+│   └── config-loader.py      # 範例：設定檔讀取模組
 │
 └── test/                     # 驗證/測試存放區
-    ├── test-data-cleaner.py    # 範例：針對 data-cleaner.py 的單元測試
-    └── test-config-loader.py   # 範例：針對 config-loader.py 的單元測試
+    ├── test-data-cleaner.py  # 範例：針對 data-cleaner.py 的單元測試
+    └── test-config-loader.py # 範例：針對 config-loader.py 的單元測試
 ```
 
 ---
@@ -65,3 +69,12 @@ graph TD
     Main --> Cleaner
     Cleaner --> Config
 ```
+
+---
+
+## 4. 選用架構模式參考 (Optional Architecture Patterns)
+
+> [說明：以下為針對管線與資料密集型專案之選用參考模式，可依專案需求取捨]
+
+- **Supervisor Pattern**：主模組／調度層僅負責流程協調、狀態流轉與異常處理，不包含具體業務邏輯，以維持各子模組的高內聚與可測試性。
+- **DataPool 批次原子性**：資料處理與持久化模組優先採用批次寫入並配合 Transaction 失敗回滾機制，確保部分失敗時不留下半殘狀態。

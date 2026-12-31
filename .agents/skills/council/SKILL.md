@@ -1,14 +1,9 @@
 ---
 name: council
-description: 討論議會與多 Agent 協作機制 (Discussion Council & Multi-Agent Collaboration)，定義當面臨 T3 重大決策、核心架構修改、資料庫 Schema 變更或重大重構時，如何啟動多角色並線討論與審查機制。
-triggers:
-  - T3 重大決策
-  - 核心架構修改
-  - 資料庫 Schema 變更
-  - 新框架引入
-  - 重大重構
-  - 討論議會
-  - council
+description: >-
+  討論議會與多 Agent 協作機制 (Discussion Council & Multi-Agent Collaboration)。
+  當面臨 T3 重大決策、核心架構修改、資料庫 Schema 變更、新框架引入或重大重構時啟用，
+  啟動 Coordinator / Executor / Critic / Researcher 多角色並線辯論、看板交接與安全隔離審查。
 ---
 
 # 討論議會與協作規範 (Council & Collaboration Guidelines)
@@ -86,8 +81,8 @@ graph TD
 
 ### 2. 暫存檔案生命週期與決策草案管理 (Temp File Lifecycle & Decision Drafts)
 - **暫存目錄隔離**：所有議會交接的臨時文件（如 `task-desc.md`, `proposal-v1.md`, `critic-report-r1.md` 等）與決策草案（`.council/COUNCIL_DECISION.md`）必須統一寫入獨立的 **`.council/`** 目錄中。該目錄必須列入 `.gitignore` 中，禁止提交至 Git 版本控制。
-- **決策檔生命週期**：決策草案維護於 `.council/COUNCIL_DECISION.md` 暫存檔。議會結論會立刻執行或與使用者討論，無持久化至 [[logs/archived/template-audit/]] 的需求。討論結束後隨 `.council/` 一起打包歸檔或清理。
-- **結案歸檔與清理**：當狀態變更為 `Review Passed` 結案後，系統/後台腳本（[[scripts/archive_council.py]]）將整個 `.council/` 目錄壓縮打包（如 `council-archive.zip`）移入 [[logs/archived/template-audit/]] 目錄中以供未來審查稽核，隨後**自動清理並刪除**整個 `.council/` 目錄下的所有暫存檔與決策草案，以防污染工作區。
+- **決策檔生命週期**：決策草案維護於 `.council/COUNCIL_DECISION.md` 暫存檔。議會結論會立刻執行或與使用者討論，無持久化至 `logs/archived/` 的需求。討論結束後隨 `.council/` 一起打包歸檔或清理。
+- **結案歸檔與清理**：當狀態變更為 `Review Passed` 結案後，系統/後台腳本（[[scripts/archive_council.py]]）將整個 `.council/` 目錄壓縮打包（如 `council-archive.zip`）移入 `logs/archived/` 下的 `<topic-slug>/` 子目錄中以供未來審查稽核，隨後**自動清理並刪除**整個 `.council/` 目錄下的所有暫存檔與決策草案，以防污染工作區。
 
 ### 3. Handoff 規範 (Handoff Requirements)
 每次角色交接時，產出的交付物必須寫入 `.council/` 目錄，並符合以下標準格式：

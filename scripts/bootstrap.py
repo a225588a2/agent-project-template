@@ -111,7 +111,7 @@ def _resolve_repo_root() -> str:
     """Locate the template repository root."""
     current = os.path.dirname(os.path.abspath(__file__))
     while current != os.path.dirname(current):
-        if os.path.exists(os.path.join(current, '.sync-state.json')):
+        if os.path.exists(os.path.join(current, 'project-meta.json')):
             return current
         if os.path.exists(os.path.join(current, '.git')):
             return current
@@ -162,23 +162,22 @@ def _copy_file(src: str, dst: str) -> None:
 # Fresh File Generators
 # ---------------------------------------------------------------------------
 
-def _generate_sync_state(target: str, name: str, strategy: str) -> None:
+def _generate_project_meta(target: str, name: str, strategy: str) -> str:
     now = datetime.now()
     if strategy == 'calver':
         version = f"v1.0.{now.strftime('%Y%m%d')}.1"
     else:
         version = "v0.1.0"
-    state = {
+    meta = {
+        "name": name,
         "version": version,
         "version_strategy": strategy,
-        "last_updated": now.isoformat(),
-        "last_todo_ref": None,
-        "last_commit_summary": f"Initialize project: {name}"
     }
-    path = os.path.join(target, '.sync-state.json')
+    path = os.path.join(target, 'project-meta.json')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(state, f, indent=2, ensure_ascii=False)
+        json.dump(meta, f, indent=2, ensure_ascii=False)
         f.write('\n')
+    return version
 
 
 def _generate_target_md(target: str, name: str) -> None:
@@ -215,15 +214,15 @@ def _generate_target_md(target: str, name: str) -> None:
         f.write(content)
 
 
-def _generate_process_md(target: str) -> None:
-    content = """# 專案進度與開發計畫 (Process)
+def _generate_process_md(target: str, version: str) -> None:
+    content = f"""# 專案進度與開發計畫 (Process)
 
 ---
 
 ## 目前狀態 (Current Status)
 
 - **當前進度**：[專案初始化完成]
-- **目前版本**：見 `.sync-state.json`
+- **目前版本**：{version}
 
 ---
 
@@ -270,14 +269,19 @@ def _generate_memory_md(target: str, name: str, strategy: str) -> None:
         f.write(content)
 
 
-def _generate_cold_history(target: str, name: str) -> None:
+def _generate_cold_history(target: str, name: str, strategy: str,
+                           version: str, init_commit_msg: str) -> None:
     path = os.path.join(target, 'plan', 'cold-history.log')
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    now = datetime.now().strftime('%Y-%m-%d %H:%M')
+    date_str = datetime.now().strftime('%Y/%m/%d')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(f"# Cold History Log - {name}\n\n")
-        f.write(f"## [{now}] Project Initialized\n")
-        f.write(f"- Bootstrapped from AiProjectTemplate.\n")
+        f.write(
+            f"[{date_str} {version}] Project Initialized\n"
+            f"- todo_ref: 專案初始化完成 (Project Initialized)\n"
+            f"- commit: {init_commit_msg}\n"
+            f"- summary:\n"
+            f"  * Bootstrapped from agent-project-template.\n"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -326,7 +330,7 @@ def bootstrap(target_dir: str, name: str, strategy: str,
               modules: Optional[List[str]] = None,
               non_interactive: bool = False,
               force: bool = False) -> None:
-    """Bootstrap a new project from the AiProjectTemplate."""
+    """Bootstrap a new project from agent-project-template."""
     repo_root = _resolve_repo_root()
     target = os.path.abspath(target_dir)
 
@@ -344,7 +348,7 @@ def bootstrap(target_dir: str, name: str, strategy: str,
         print(f"[WARNING] Target directory is not empty, proceeding with --force.")
 
     print(f"\n{'='*60}")
-    print(f"  AiProjectTemplate Bootstrap")
+    print(f"  agent-project-template Bootstrap")
     print(f"  Template : {repo_root}")
     print(f"  Target   : {target}")
     print(f"  Name     : {name}")
@@ -355,7 +359,7 @@ def bootstrap(target_dir: str, name: str, strategy: str,
 
     # --- 1. Files with conditional marker processing ---
     marker_files = [
-        ('plan/AGENT.md', 'plan/AGENT.md'),
+        ('AGENTS.md', 'AGENTS.md'),
         ('plan/GIT-GUIDE.md', 'plan/GIT-GUIDE.md'),
         ('README.md', 'README.md'),
     ]
@@ -367,12 +371,16 @@ def bootstrap(target_dir: str, name: str, strategy: str,
             print(f"  [RENDER] {dst_rel}")
 
     # --- 2. Copy as-is directories ---
-    copy_dirs = ['doc', 'structure', 'skills', 'scripts']
-    for d in copy_dirs:
+    copy_dirs = [
+        ('docs', ['migration']),
+        ('.agents', []),
+        ('scripts', ['__pycache__', 'bootstrap.py']),
+    ]
+    for d, excludes in copy_dirs:
         src = os.path.join(repo_root, d)
         dst = os.path.join(target, d)
         if os.path.isdir(src):
-            _copy_tree(src, dst)
+            _copy_tree(src, dst, exclude=excludes)
             print(f"  [COPY]   {d}/")
 
     # Copy optional files
@@ -402,15 +410,19 @@ def bootstrap(target_dir: str, name: str, strategy: str,
         print(f"  [MODULE] {mod.strip()}/")
 
     # --- 4. Generate fresh files ---
-    _generate_sync_state(target, name, strategy)
-    print(f"  [GEN]    .sync-state.json")
+    version = _generate_project_meta(target, name, strategy)
+    print(f"  [GEN]    project-meta.json")
+    if strategy == 'semver':
+        init_commit_msg = 'feat(init): initialize project structure'
+    else:
+        init_commit_msg = f'{version} Initialize project structure'
     _generate_target_md(target, name)
     print(f"  [GEN]    plan/TARGET.md")
-    _generate_process_md(target)
+    _generate_process_md(target, version)
     print(f"  [GEN]    plan/PROCESS.md")
     _generate_memory_md(target, name, strategy)
     print(f"  [GEN]    plan/MEMORY.md")
-    _generate_cold_history(target, name)
+    _generate_cold_history(target, name, strategy, version, init_commit_msg)
     print(f"  [GEN]    plan/cold-history.log")
 
     # --- 5. Git initialization ---
@@ -419,26 +431,26 @@ def bootstrap(target_dir: str, name: str, strategy: str,
     _check_git_author(target)
     _run_git('git add .', target)
 
+    _run_git(f'git commit -m "{init_commit_msg}" --no-verify', target)
     if strategy == 'semver':
-        commit_msg = 'feat(init): initialize project structure'
-        _run_git(f'git commit -m "{commit_msg}" --no-verify', target)
         _run_git('git branch develop', target)
         print(f"  [GIT]    Created branch: develop")
-    else:
-        now = datetime.now()
-        version = f"v1.0.{now.strftime('%Y%m%d')}.1"
-        commit_msg = f'{version} Initialize project structure'
-        _run_git(f'git commit -m "{commit_msg}" --no-verify', target)
 
     # --- 6. Install hooks ---
     try:
         hooks_installer = os.path.join(target, 'scripts', 'install_hooks.py')
         if os.path.exists(hooks_installer):
-            # Import and call directly instead of subprocess to avoid path issues
+            # Import and call directly without writing __pycache__ into target
+            prev_dont_write = sys.dont_write_bytecode
+            sys.dont_write_bytecode = True
             sys.path.insert(0, os.path.join(target, 'scripts'))
-            from install_hooks import install_hooks as _install
-            _install(target)
-            sys.path.pop(0)
+            try:
+                from install_hooks import install_hooks as _install
+                _install(target)
+            finally:
+                if sys.path and sys.path[0] == os.path.join(target, 'scripts'):
+                    sys.path.pop(0)
+                sys.dont_write_bytecode = prev_dont_write
     except Exception as e:
         print(f"[WARNING] Could not install hooks: {e}")
 
@@ -462,7 +474,7 @@ def bootstrap(target_dir: str, name: str, strategy: str,
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Bootstrap a new AI project from AiProjectTemplate."
+        description="Bootstrap a new AI project from agent-project-template."
     )
     parser.add_argument(
         '--target-dir', '-o', '--output', dest='target_dir',

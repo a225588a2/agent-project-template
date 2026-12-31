@@ -1,5 +1,5 @@
 <!-- [TEMPLATE ELEMENT / 模板要素] -->
-> **說明**：本檔案為 AI 專案模板之 YAML 唯一真理來源規格範本 (`yaml-truth-spec-template.md`)。專案初始化時應依本範本複製並建立專案實作檔 `doc/yaml-truth-spec.md`。
+> **說明**：本檔案為 AI 專案模板之 YAML 唯一真理來源規格範本 (`yaml-truth-spec-template.md`)。專案初始化時應依本範本複製並建立專案實作檔 `docs/specs/yaml-truth-spec.md`。
 
 # YAML 唯一真理來源 (Single Source of Truth) 架構與轉換規格範本
 
@@ -167,7 +167,7 @@ registers:
 
 ## 🛠️ Python 轉換腳本架構設計
 
-為使程式碼與邏輯完全解耦，轉換腳本 [[scripts/yaml_truth_converter.py]] 採用經典的 **三層架構**：
+為使程式碼與邏輯完全解耦，轉換腳本 `scripts/yaml_truth_converter.py` 採用經典的 **三層架構**：
 
 ```mermaid
 graph TD
@@ -228,8 +228,8 @@ graph TD
 ```gitignore
 # 排除本地 Excel 編輯規格書
 *.xlsx
-doc/*.xlsx
-!doc/proposals/*.xlsx  # 若有決策提案附件除外
+docs/specs/*.xlsx
+!docs/specs/proposals/*.xlsx  # 若有決策提案附件除外
 ```
 
 ### 3. CI/CD 驗證與 Auto-Fix 整合

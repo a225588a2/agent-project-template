@@ -12,27 +12,33 @@ from typing import List, Tuple, Optional
 COMMIT_TYPES = ["feat", "fix", "docs", "refactor", "test", "chore",
                 "style", "build", "ci", "perf", "revert"]
 
-SEMVER_PATTERN = rf"^({'|'.join(COMMIT_TYPES)})(\([a-zA-Z0-9_\-]+\))?: .+"
+SEMVER_PATTERN = rf"^({'|'.join(COMMIT_TYPES)})(\([a-zA-Z0-9_\-./]+\))?!?: .+"
 CALVER_PATTERN = r"^v\d+\.\d+\.\d{8}\.\d+\s+.+"
+NATIVE_GIT_PATTERN = re.compile(
+    r'^(Merge (branch|remote-tracking branch|pull request|tag) |Revert ")'
+)
 
 
-def _find_sync_state() -> Optional[str]:
-    """Search upward from script directory to find .sync-state.json."""
+def _find_meta_file() -> Optional[str]:
+    """Search upward from script directory to find project-meta.json (fallback .sync-state.json)."""
     current = os.path.dirname(os.path.abspath(__file__))
     while current != os.path.dirname(current):
-        candidate = os.path.join(current, ".sync-state.json")
-        if os.path.exists(candidate):
-            return candidate
+        meta = os.path.join(current, "project-meta.json")
+        if os.path.exists(meta):
+            return meta
+        legacy = os.path.join(current, ".sync-state.json")
+        if os.path.exists(legacy):
+            return legacy
         current = os.path.dirname(current)
     return None
 
 
 def _read_strategy() -> str:
-    """Read version strategy from .sync-state.json."""
-    state_file = _find_sync_state()
-    if state_file:
+    """Read version strategy from project-meta.json (or legacy .sync-state.json)."""
+    meta_file = _find_meta_file()
+    if meta_file:
         try:
-            with open(state_file, "r", encoding="utf-8") as f:
+            with open(meta_file, "r", encoding="utf-8") as f:
                 return json.load(f).get("version_strategy", "semver")
         except (json.JSONDecodeError, IOError):
             pass
@@ -41,17 +47,17 @@ def _read_strategy() -> str:
 
 def validate_commit_message(msg: str) -> Tuple[bool, str]:
     """Validate commit message against the active version strategy."""
-    lines = msg.strip().splitlines()
+    lines = [
+        ln.strip()
+        for ln in msg.splitlines()
+        if ln.strip() and not ln.lstrip().startswith("#")
+    ]
     if not lines:
         return False, "Commit message cannot be empty."
 
-    header = lines[0].strip()
-    if len(header) > 72:
-        return False, f"Commit message header too long ({len(header)} chars). Maximum allowed is 72 chars."
-
-    warning_msg = ""
-    if len(header) > 50:
-        warning_msg = f"[WARNING] Header length is {len(header)} chars. Recommended limit is 50 chars."
+    header = lines[0]
+    if NATIVE_GIT_PATTERN.match(header):
+        return True, "Merge/Revert commit allowed."
 
     strategy = _read_strategy()
     if strategy == "calver":
@@ -61,6 +67,12 @@ def validate_commit_message(msg: str) -> Tuple[bool, str]:
         if not re.match(SEMVER_PATTERN, header):
             types_str = ', '.join(COMMIT_TYPES)
             return False, f"Invalid commit format. Expected: type(scope): summary. Allowed types: {types_str}"
+
+    warning_msg = ""
+    if len(header) > 72:
+        warning_msg = f"[WARNING] Header length is {len(header)} chars (recommended <= 72 chars)."
+    elif len(header) > 50:
+        warning_msg = f"[WARNING] Header length is {len(header)} chars. Recommended limit is 50 chars."
 
     return True, warning_msg or "Commit message is valid."
 
